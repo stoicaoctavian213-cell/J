@@ -20,7 +20,17 @@ jobs:
 
       - name: Locate Gradle project
         run: |
-          GRADLEW=$(find . -maxdepth 3 -name gradlew -not -path '*/node_modules/*' | head -n 1)
+          find_gradlew() { find . -maxdepth 4 -name gradlew -not -path './.git/*' | head -n 1; }
+          GRADLEW=$(find_gradlew)
+          if [ -z "$GRADLEW" ]; then
+            ZIP=$(find . -maxdepth 1 -name '*.zip' | head -n 1)
+            if [ -n "$ZIP" ]; then
+              echo "gradlew not found, unpacking $ZIP"
+              mkdir -p _src
+              unzip -q "$ZIP" -d _src
+              GRADLEW=$(find_gradlew)
+            fi
+          fi
           if [ -z "$GRADLEW" ]; then
             echo "gradlew not found in the repository. Files:"
             ls -la
