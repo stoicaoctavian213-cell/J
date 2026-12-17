@@ -40,6 +40,12 @@ jobs:
           echo "Gradle project found in: $DIR"
           echo "PROJECT_DIR=$DIR" >> "$GITHUB_ENV"
 
+      - name: Remove Windows-only Java path from gradle.properties
+        run: |
+          sed -i '/^org\.gradle\.java\.home/d' "$PROJECT_DIR/gradle.properties"
+          echo "gradle.properties after cleanup:"
+          grep -n "java.home" "$PROJECT_DIR/gradle.properties" || echo "(no java.home line)"
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
